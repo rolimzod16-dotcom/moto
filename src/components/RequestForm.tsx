@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/routing";
 import type { MotorcycleCard, TourCard, VehicleCard } from "@/lib/catalog";
 import { getRentalRateTier } from "@/lib/rental-pricing";
 import { t as tr } from "@/lib/utils";
+import { trackLead } from "@/components/SiteAnalytics";
 
 const TYPES = ["MOTORCYCLE", "CAR", "TOUR", "GROUP", "CONTACT"] as const;
 
@@ -133,6 +134,7 @@ export function RequestForm({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "fail");
+      trackLead(String(form.type).toLowerCase());
       router.push(`/request/success?ref=${data.reference}`);
     } catch {
       setError(t("error"));

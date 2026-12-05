@@ -1,6 +1,8 @@
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { ArrowRight, Compass, MapPinned, ShieldCheck } from "lucide-react";
-import { Link } from "@/i18n/routing";
+import { Link, routing } from "@/i18n/routing";
 import { getPublicMotorcycles, getPublicTours, getPublicVehicles } from "@/lib/catalog";
 import { staticMetadata } from "@/lib/seo";
 import { t } from "@/lib/utils";
@@ -23,6 +25,8 @@ export const revalidate = 300;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  // Bot paths like /xmlrpc.php reach this page as a "locale"; answer 404, not a 500 from toLocaleString.
+  if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const ru = locale === "ru";
   const copy = (en: string, ruText: string) => ru ? ruText : en;

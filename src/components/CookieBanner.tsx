@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { announceConsent } from "@/components/SiteAnalytics";
 
 export function CookieBanner() {
   const t = useTranslations("cookies");
@@ -16,6 +17,7 @@ export function CookieBanner() {
 
   function choose(value: "all" | "essential") {
     localStorage.setItem("pm-consent", value);
+    announceConsent(value);
     setVisible(false);
   }
 

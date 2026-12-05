@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "crypto";
-import { getDb } from "@/lib/db";
+import { getDb, withDbRetry } from "@/lib/db";
 
 const TYPE_LABELS: Record<string, string> = {
   MOTORCYCLE: "Аренда мотоцикла",
@@ -286,12 +286,27 @@ export async function forgetChat(chatId: string) {
   return chatIds;
 }
 
+// Last chat list read from the database, kept so a lead can still reach Telegram
+// while the database is unreachable. TELEGRAM_FALLBACK_CHAT_IDS (comma-separated)
+// covers a cold instance that has not read the list yet.
+let cachedChatIds: string[] = [];
+
+function fallbackChatIds() {
+  if (cachedChatIds.length) return cachedChatIds;
+  return (process.env.TELEGRAM_FALLBACK_CHAT_IDS || "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
+
 async function destinationChatIds() {
   try {
-    return await readStoredChatIds();
+    const ids = await withDbRetry(() => readStoredChatIds());
+    if (ids.length) cachedChatIds = ids;
+    return ids;
   } catch (error) {
-    console.error("Telegram chat lookup failed", error);
-    return [];
+    console.error("Telegram chat lookup failed, using fallback chats", error);
+    return fallbackChatIds();
   }
 }
 

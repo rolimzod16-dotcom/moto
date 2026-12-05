@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Plus_Jakarta_Sans, Syne, Source_Sans_3 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SITE_URL } from "@/lib/seo";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -45,6 +46,11 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   icons: { icon: "/logo.svg" },
+  // Search Console / Yandex Webmaster ownership tags, set as Vercel env vars.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+  },
 };
 
 // The root layout must not read the request (getLocale reads headers and would make every page uncacheable).
@@ -55,6 +61,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-full bg-paper font-sans text-ink">
         {children}
         <Analytics />
+        <SiteAnalytics consentKey="pm-consent" loadVercel={false} />
       </body>
     </html>
   );
