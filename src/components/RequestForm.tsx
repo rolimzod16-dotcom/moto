@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import type { MotorcycleCard, TourCard, VehicleCard } from "@/lib/catalog";
-import { getRentalRateTier } from "@/lib/rental-pricing";
+import { getRentalRateTier, rentalTierRate, rentalTiers } from "@/lib/rental-pricing";
 import { t as tr } from "@/lib/utils";
 import { trackLead } from "@/components/SiteAnalytics";
 
@@ -104,7 +104,9 @@ export function RequestForm({
     return Number.isFinite(start) && Number.isFinite(end) ? Math.round((end - start) / 86400000) : 0;
   }, [form.startDate, form.endDate]);
   const rentalTier = getRentalRateTier(rentalDays);
+  const rentalTierText = rentalTiers.find((item) => item.key === rentalTier);
   const selectedRentalBike = bikes.find((item) => item.slug === form.vehicle);
+  const rentalRate = selectedRentalBike && rentalTier ? rentalTierRate(selectedRentalBike.rentalRates, rentalTier) : null;
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -210,8 +212,8 @@ export function RequestForm({
             </div>
           </div>
           {form.type === "MOTORCYCLE" && rentalTier && <div className="request-rate-summary" role="status">
-            <strong>{locale === "ru" ? `${rentalDays} дн. аренды · ${rentalTier === "upTo10" ? "1–10 дней" : rentalTier === "days11To30" ? "11–30 дней" : "от 31 дня"}` : `${rentalDays} rental days · ${rentalTier === "upTo10" ? "1–10 days" : rentalTier === "days11To30" ? "11–30 days" : "31+ days"}`}</strong>
-            <span>{selectedRentalBike?.rentalRates[rentalTier] == null ? (locale === "ru" ? "Ставка за день — по запросу" : "Daily rate — on request") : `$${selectedRentalBike.rentalRates[rentalTier]} / ${locale === "ru" ? "день" : "day"} · $${selectedRentalBike.rentalRates[rentalTier]! * rentalDays} ${locale === "ru" ? "за срок без доп. услуг" : "for the rental, before extras"}`}</span>
+            <strong>{locale === "ru" ? `${rentalDays} дн. аренды · ${rentalTierText?.ru}` : `${rentalDays} rental days · ${rentalTierText?.en}`}</strong>
+            <span>{rentalTier === "days22Plus" ? (locale === "ru" ? "Индивидуальный расчёт" : "Special quotation") : rentalRate == null ? (locale === "ru" ? "Ставка за день — по запросу" : "Daily rate — on request") : `€${rentalRate} / ${locale === "ru" ? "день" : "day"} · €${rentalRate * rentalDays} ${locale === "ru" ? "за срок без доп. услуг" : "for the rental, before extras"}`}</span>
             <small>{locale === "ru" ? "Длительность считается от даты получения до даты возврата. Окончательную стоимость подтвердит команда." : "Duration runs from pickup to return. The team confirms the final price."}</small>
           </div>}
           <div className="field">

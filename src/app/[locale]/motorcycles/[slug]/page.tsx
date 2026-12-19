@@ -8,6 +8,7 @@ import { BikeViewerLazy } from "@/components/BikeViewerLazy";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { InquiryBand } from "@/components/InquiryBand";
 import { RentalRates } from "@/components/RentalRates";
+import { dailyFromLabel } from "@/lib/rental-pricing";
 import { TourRecommendations } from "@/components/TourRecommendations";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, pageMetadata, rentalServiceLd } from "@/lib/seo";
@@ -35,8 +36,8 @@ export async function generateMetadata({
     path: `/motorcycles/${slug}`,
     title: ru ? `Аренда ${bike.model} ${bike.unitNumber}` : `${bike.model} ${bike.unitNumber} rental`,
     description: ru
-      ? `${t(bike.note, locale)} Honda CRF300L для Памирского тракта, Душанбе. Цена по запросу.`
-      : `${t(bike.note, locale)} Honda CRF300L for the Pamir Highway, based in Dushanbe. Price on request.`,
+      ? `${t(bike.note, locale)} Honda CRF300L для Памирского тракта, Душанбе. Аренда ${dailyFromLabel(bike.rentalRates, true)}.`
+      : `${t(bike.note, locale)} Honda CRF300L for the Pamir Highway, based in Dushanbe. Rental ${dailyFromLabel(bike.rentalRates, false)}.`,
     image: bike.images[0],
     // The twelve CRF300L units are near-identical; search engines get the one fleet page (/motorcycles) instead.
     index: false,

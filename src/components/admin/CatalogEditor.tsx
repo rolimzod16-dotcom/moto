@@ -276,18 +276,18 @@ function MotorcycleForm({ initial, onSubmit, ...frame }: FrameProps & { initial:
       </section>
       <section className="editor-section">
         <div>
-          <h2 className="font-serif text-2xl">Ставка за день, USD</h2>
+          <h2 className="font-serif text-2xl">Ставка за день, EUR</h2>
           <p className="mt-2 text-ink-soft">
-            Те же три срока, что на сайте: 1–10 дней, 11–30 дней и от 31 дня. Впишите сумму за один день. Пустое поле остаётся «по запросу».
+            Сроки как на сайте: 1–7, 8–14 и 15–21 день. От 22 дней сайт всегда пишет «Индивидуальный расчёт». Впишите сумму за один день. Пустое поле остаётся «по запросу».
             Если заполнить здесь, эта цена появится и у остальных мотоциклов, пока у них поля пустые.
           </p>
         </div>
         <div className="editor-grid three">
           {(
             [
-              ["upTo10", "1–10 дней"],
-              ["days11To30", "11–30 дней"],
-              ["day31Plus", "от 31 дня"],
+              ["upTo7", "1–7 дней"],
+              ["days8To14", "8–14 дней"],
+              ["days15To21", "15–21 день"],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="field">

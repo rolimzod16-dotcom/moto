@@ -183,12 +183,14 @@ function money(value: unknown) {
   return Math.round(number);
 }
 
-function ratesOf(value: unknown): RentalRates {
+function ratesOf(value: unknown, fallback: RentalRates): RentalRates {
   const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  // Rows saved before the 7/14/21-day tiers hold old USD tiers: ignore those and use the standard rates.
+  if (!("upTo7" in row || "days8To14" in row || "days15To21" in row)) return fallback;
   return {
-    upTo10: money(row.upTo10),
-    days11To30: money(row.days11To30),
-    day31Plus: money(row.day31Plus),
+    upTo7: money(row.upTo7),
+    days8To14: money(row.days8To14),
+    days15To21: money(row.days15To21),
   };
 }
 
@@ -222,7 +224,7 @@ function normalizeMotorcycle(data: unknown, fallback: MotorcycleCard): Motorcycl
     equipment: localizedList(row.equipment, fallback.equipment),
     optionalServices: localizedList(row.optionalServices, fallback.optionalServices),
     priceNote: "Price on request",
-    rentalRates: ratesOf(row.rentalRates),
+    rentalRates: ratesOf(row.rentalRates, fallback.rentalRates),
     depositNote: localized(row.depositNote, fallback.depositNote),
     images: imageList(row.images, fallback.images),
   };
