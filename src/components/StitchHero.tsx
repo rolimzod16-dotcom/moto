@@ -5,11 +5,13 @@ import Image from "next/image";
 import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { Link } from "@/i18n/routing";
 
-// Mixkit Stock Video Free License: https://mixkit.co/license/#videoFree
-const clips = [
-  { src: "/videos/dirt-road.mp4", poster: "/images/group-ride.jpg", duration: 10.4, label: { en: "THE RIDE", ru: "ПОЕЗДКА" } },
-  { src: "/videos/open-desert.mp4", poster: "/images/wakhan.jpg", duration: 18.2, label: { en: "THE WILDERNESS", ru: "ПРОСТОР" } },
-  { src: "/videos/on-the-road.mp4", poster: "/images/hero.jpg", duration: 9.4, label: { en: "THE FREEDOM", ru: "СВОБОДА" } },
+type Clip = { src?: string; poster: string; duration: number; label: { en: string; ru: string } };
+
+// Our own photos from the Pamirs. A scene may also carry a video: set src to a file in /videos.
+const clips: Clip[] = [
+  { poster: "/images/pamir-rider-plateau.jpg", duration: 8.5, label: { en: "THE RIDE", ru: "ПОЕЗДКА" } },
+  { poster: "/images/pamir-riders-gravel-road.jpg", duration: 8.5, label: { en: "THE WILDERNESS", ru: "ПРОСТОР" } },
+  { poster: "/images/pamir-bikes-valley.jpg", duration: 8.5, label: { en: "THE FREEDOM", ru: "СВОБОДА" } },
 ];
 
 export function StitchHero({ locale }: { locale: string }) {
@@ -56,7 +58,7 @@ export function StitchHero({ locale }: { locale: string }) {
   }, [index, playing, reduceMotion, failed]);
 
   useEffect(() => {
-    if (!playing || reduceMotion || (videoReady && !failed.includes(index))) return;
+    if (!playing || reduceMotion || (clips[index].src && videoReady && !failed.includes(index))) return;
     const timer = window.setTimeout(() => setIndex((current) => (current + 1) % clips.length), 8500);
     return () => window.clearTimeout(timer);
   }, [index, playing, reduceMotion, failed, videoReady]);
@@ -70,9 +72,9 @@ export function StitchHero({ locale }: { locale: string }) {
   return (
     <section className="home-hero cinematic-hero" aria-label={copy("Motorcycle and 4×4 rental, guided journeys", "Аренда мотоциклов и 4×4, готовые туры")}>
       {clips.map((clip, i) => (
-        <div key={clip.src} className={i === index ? "home-hero-image scene-active" : "home-hero-image"} aria-hidden="true" style={{ opacity: i === index ? 1 : 0, transition: reduceMotion ? "none" : "opacity .7s ease" }}>
+        <div key={clip.poster} className={i === index ? "home-hero-image scene-active" : "home-hero-image"} aria-hidden="true" style={{ opacity: i === index ? 1 : 0, transition: reduceMotion ? "none" : "opacity .7s ease" }}>
           <Image src={clip.poster} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
-          {videoReady && !reduceMotion && !failed.includes(i) && (
+          {clip.src && videoReady && !reduceMotion && !failed.includes(i) && (
             <video
               ref={(element) => { videos.current[i] = element; }}
               className="absolute inset-0 h-full w-full object-cover"
@@ -107,12 +109,12 @@ export function StitchHero({ locale }: { locale: string }) {
         <p className="cinematic-hero-side" aria-hidden="true">MOTORCYCLE RENTAL <span>/</span> CIS JOURNEYS</p>
       </div>
       <div className="shell relative z-10 hero-bottom">
-        <div className="clip-bar" aria-label={copy("Choose a video scene", "Выберите видео")}>
-          {clips.map((clip, i) => <button key={clip.src} type="button" className={i === index ? "clip-btn active" : "clip-btn"} aria-pressed={i === index} onClick={() => selectClip(i)}>
-            <span className="clip-track" aria-hidden="true">{i === index && playing && !reduceMotion && videoReady && !failed.includes(i) ? <span key={index} className="clip-track-progress" style={{ animationDuration: `${clip.duration}s` }} /> : null}</span>
+        <div className="clip-bar" aria-label={copy("Choose a scene", "Выберите кадр")}>
+          {clips.map((clip, i) => <button key={clip.poster} type="button" className={i === index ? "clip-btn active" : "clip-btn"} aria-pressed={i === index} onClick={() => selectClip(i)}>
+            <span className="clip-track" aria-hidden="true">{i === index && playing && !reduceMotion && (!clip.src || (videoReady && !failed.includes(i))) ? <span key={index} className="clip-track-progress" style={{ animationDuration: `${clip.duration}s` }} /> : null}</span>
             <span className="clip-number">0{i + 1}</span> {ru ? clip.label.ru : clip.label.en}
           </button>)}
-          <button type="button" className="clip-btn clip-pause" onClick={() => setPlaying((value) => !value)} aria-label={playing ? copy("Pause video", "Остановить видео") : copy("Play video", "Включить видео")}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
+          <button type="button" className="clip-btn clip-pause" onClick={() => setPlaying((value) => !value)} aria-label={playing ? copy("Pause slideshow", "Остановить смену фото") : copy("Play slideshow", "Включить смену фото")}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
         </div>
         <a className="hero-scroll" href="#rental-options">{copy("How to ride with us", "Варианты поездки")} <ArrowDown size={17} aria-hidden="true"/></a>
       </div>
