@@ -5,13 +5,13 @@ import Image from "next/image";
 import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { Link } from "@/i18n/routing";
 
-type Clip = { src?: string; poster: string; duration: number; label: { en: string; ru: string } };
+type Clip = { src?: string; poster: string; focus: string; duration: number; label: { en: string; ru: string } };
 
-// Our own photos from the Pamirs. A scene may also carry a video: set src to a file in /videos.
+// Our own photos from the Pamirs. focus keeps the riders in frame on narrow screens. A scene may also carry a video: set src to a file in /videos.
 const clips: Clip[] = [
-  { poster: "/images/pamir-rider-plateau.jpg", duration: 8.5, label: { en: "THE RIDE", ru: "ПОЕЗДКА" } },
-  { poster: "/images/pamir-riders-gravel-road.jpg", duration: 8.5, label: { en: "THE WILDERNESS", ru: "ПРОСТОР" } },
-  { poster: "/images/pamir-bikes-valley.jpg", duration: 8.5, label: { en: "THE FREEDOM", ru: "СВОБОДА" } },
+  { poster: "/images/pamir-rider-plateau.jpg", focus: "30% 48%", duration: 8.5, label: { en: "THE RIDE", ru: "ПОЕЗДКА" } },
+  { poster: "/images/pamir-riders-gravel-road.jpg", focus: "55% 48%", duration: 8.5, label: { en: "THE WILDERNESS", ru: "ПРОСТОР" } },
+  { poster: "/images/pamir-bikes-valley.jpg", focus: "75% 48%", duration: 8.5, label: { en: "THE FREEDOM", ru: "СВОБОДА" } },
 ];
 
 export function StitchHero({ locale }: { locale: string }) {
@@ -73,7 +73,7 @@ export function StitchHero({ locale }: { locale: string }) {
     <section className="home-hero cinematic-hero" aria-label={copy("Motorcycle and 4×4 rental, guided journeys", "Аренда мотоциклов и 4×4, готовые туры")}>
       {clips.map((clip, i) => (
         <div key={clip.poster} className={i === index ? "home-hero-image scene-active" : "home-hero-image"} aria-hidden="true" style={{ opacity: i === index ? 1 : 0, transition: reduceMotion ? "none" : "opacity .7s ease" }}>
-          <Image src={clip.poster} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
+          <Image src={clip.poster} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" style={{ objectPosition: clip.focus }} />
           {clip.src && videoReady && !reduceMotion && !failed.includes(i) && (
             <video
               ref={(element) => { videos.current[i] = element; }}
