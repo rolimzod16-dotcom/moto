@@ -747,8 +747,8 @@ body { font-size: 1rem; line-height: 1.65; }
 .rental-option::before { content: ''; position: absolute; inset: 0; z-index: -2; background-size: cover; background-position: center; transition: transform .6s ease; }
 .rental-option:hover::before, .rental-option:focus-visible::before { transform: scale(1.055); }
 .rental-option::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,rgba(9,32,23,.9),rgba(9,32,23,.33)),linear-gradient(0deg,rgba(9,32,23,.7),transparent 60%); }
-.rental-option-bike::before { background-image: url('/images/motorcycle-crf300l.jpg'); background-position: center 52%; }
-.rental-option-tour::before { background-image: url('/images/group-ride.jpg'); }
+.rental-option-bike::before { background-image: url('/images/pamir-bikes-valley.jpg'); background-position: 75% 62%; }
+.rental-option-tour::before { background-image: url('/images/pamir-riders-gravel-road.jpg'); background-position: 55% center; }
 .rental-option-index { font-size: .72rem; font-weight: 800; letter-spacing: .15em; color: #d6edba; }
 .rental-option strong { max-width: 13ch; margin-top: auto; font-family: var(--font-display); font-size: clamp(2rem,3.2vw,3rem); line-height: 1.08; letter-spacing: -.04em; }
 .rental-option > span:nth-last-child(2) { max-width: 24rem; margin-top: .8rem; color: rgba(255,255,255,.88); font-size: .9rem; }
